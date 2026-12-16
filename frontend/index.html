@@ -230,12 +230,14 @@
     #auth-gate .card-p{color:var(--muted);font-size:13px;line-height:1.5;margin:0}
     #auth-gate .card-p strong{color:var(--ink)}
     #auth-gate .actions{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
-    #auth-gate button.primary-sso{font:inherit;font-weight:600;border:0;border-radius:var(--r-sm);padding:12px 24px;cursor:pointer;background:var(--green);color:#fff;transition:background .15s;display:inline-flex;align-items:center;gap:12px;box-shadow:0 2px 5px rgba(0,0,0,.05)}
-    #auth-gate button.primary-sso:hover{background:var(--green-d)}
-    #auth-gate button.primary-sso:disabled{opacity:.5;cursor:default}
-    #auth-gate button.primary-sso .g-icon{width:20px;height:20px;background:#fff;border-radius:2px;display:grid;place-items:center;flex:none}
-    #auth-gate button.primary-sso .g-icon svg{width:12px;height:12px}
-    #auth-gate .gate-note{font-size:12px;color:var(--muted);max-width:240px;line-height:1.4}
+    #auth-gate .gate-action{font:inherit;font-weight:600;border:0;border-radius:var(--r-sm);margin:0;padding:12px 24px;cursor:pointer;background:var(--green);color:#fff;transition:background .15s;display:inline-flex;align-items:center;gap:12px;box-shadow:0 2px 5px rgba(0,0,0,.05);text-decoration:none}
+    #auth-gate .gate-action:hover{background:var(--green-d)}
+    #auth-gate .gate-action:focus-visible{outline:2px solid var(--green-d);outline-offset:3px}
+    #auth-gate .gate-action:disabled{opacity:.5;cursor:default}
+    #auth-gate .gate-action .g-icon{width:20px;height:20px;background:#fff;border-radius:2px;display:grid;place-items:center;flex:none}
+    #auth-gate .gate-action .g-icon svg{width:12px;height:12px}
+    #auth-gate .gate-action > svg{width:20px;height:20px;flex:none}
+    #auth-gate .gate-note{flex-basis:100%;font-size:12px;color:var(--muted);line-height:1.4}
     #auth-gate .gate-note b{color:var(--green-d)}
     #auth-gate .gerr{color:var(--err);font-size:12px;display:block;margin-top:4px;min-height:1em}
     #auth-gate main>*{min-width:0}
@@ -520,7 +522,7 @@
     .guide-wrap code{background:#f1eee4;border-radius:3px;padding:1px 5px;
       font-size:12.5px}
 
-    /* Public gallery (#/gallery). Open without sign-in, so it hides the sign-in screen. */
+    /* Shared Projects (#/gallery). Open without sign-in, so it hides the sign-in screen. */
     #gal-page{display:none}
     body.gal-show #gal-page{display:block}
     body.gal-show > .page-layout{display:none}
@@ -594,9 +596,6 @@
     a.gal-folder small{font-size:var(--t-xs);opacity:.85}
     a.gal-folder i{font-style:normal;font-size:18px}
     .gal-how{border-top:1px solid var(--line);margin-top:22px;padding-top:12px;font-size:var(--t-sm);color:var(--ink-2)}
-    #auth-gate a.gate-gal{color:var(--green-d);font-size:13px;font-weight:600;text-decoration:none;
-      border-bottom:1px solid transparent}
-    #auth-gate a.gate-gal:hover{border-bottom-color:var(--green-d)}
 
     /* Pipeline Walkthrough (#/walkthrough), shown via .wt-show on <body>. All selectors are wt- scoped. */
     #wt-page{display:none}
@@ -985,17 +984,20 @@
             </p>
           </section>
           <div class="actions fade-slide del-4">
-            <button id="ssoBtn" class="primary-sso" onclick="requestLogin()" disabled>
+            <button id="ssoBtn" class="gate-action" onclick="requestLogin()" disabled>
               <span class="g-icon">
                 <svg viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.4 5.4 2.5 13.3l7.8 6.1C12.2 13.2 17.6 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.5 3-2.2 5.5-4.7 7.2l7.3 5.7c4.3-3.9 6.9-9.8 6.9-17.4z"/><path fill="#FBBC05" d="M10.3 19.4l-7.8-6.1C.9 16.4 0 20.1 0 24s.9 7.6 2.5 10.7l7.8-6.1c-.5-1.4-.8-2.9-.8-4.6s.3-3.2.8-4.6z"/><path fill="#34A853" d="M24 48c6.2 0 11.5-2 15.3-5.5l-7.3-5.7c-2 1.4-4.7 2.3-8 2.3-6.4 0-11.8-3.7-13.7-9l-7.8 6.1C6.4 42.6 14.6 48 24 48z"/></svg>
               </span>
               <span id="ssoLabel">Loading Google sign-in…</span>
             </button>
+            <a class="gate-action" href="#/gallery">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+              <span>Shared Projects</span>
+            </a>
             <div class="gate-note">
               Access via <b>Google SSO</b>.
-              <span id="gateErr" class="gerr"></span>
+              <span id="gateErr" class="gerr" role="status"></span>
             </div>
-            <a class="gate-gal" href="#/gallery">Browse shared surveys, no sign-in &rarr;</a>
           </div>
         </div>
 
@@ -1034,7 +1036,7 @@
         <a class="vs vs-app"   href="#/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16"/><path d="M12 20v-6"/><path d="M12 14a5 5 0 1 0-4.6-6.9A4 4 0 1 0 8 15"/><path d="M12 14a5 5 0 1 1 4.6-6.9A4 4 0 1 1 16 15"/></svg><span>Pipeline</span></a>
         <a class="vs vs-wt"    href="#/walkthrough"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg><span>Walkthrough</span></a>
         <a class="vs vs-guide" href="#/guide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg><span>Guide</span></a>
-        <a class="vs vs-gal"   href="#/gallery"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>Gallery</span></a>
+        <a class="vs vs-gal"   href="#/gallery"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>Shared Projects</span></a>
       </nav>
       <span id="whoami"></span>
     </div>
@@ -1945,7 +1947,7 @@
   </div><!-- /wt-page -->
 
 
-  <!-- Public gallery (#/gallery). Filled by the gal* script at the end of the file. -->
+  <!-- Shared Projects (#/gallery). Filled by the gal* script at the end of the file. -->
   <div id="gal-page">
     <div class="gal-wrap" id="gal-root" aria-live="polite"></div>
   </div>
@@ -2178,12 +2180,12 @@ function renderGuide(){
 function route(){
   const onGuide = location.hash.startsWith("#/guide");
   const onWalk  = location.hash.startsWith("#/walkthrough");          // + walkthrough
-  const onGal   = location.hash.startsWith("#/gallery");              // + public gallery
+  const onGal   = location.hash.startsWith("#/gallery");
   if(onGuide) renderGuide();
   if(onWalk && window.wtInit) window.wtInit();                        // + walkthrough
   document.body.classList.toggle("show-guide", onGuide);
   document.body.classList.toggle("wt-show", onWalk);                  // + walkthrough
-  document.body.classList.toggle("gal-show", onGal);                  // + public gallery
+  document.body.classList.toggle("gal-show", onGal);
   if(onGal && window.galRoute) window.galRoute();
   // Mark the current tab for screen readers.
   const cur = onGuide ? "guide" : onWalk ? "wt" : onGal ? "gal" : "app";
@@ -2214,19 +2216,19 @@ const AUTH = { mode:"off", clientId:"", email:null, userId:null, token:null,
 
 // Ask the server whether sign-in is on. Falls back to the config block.
 async function loadAuthConfig(){
-  let enabled = false, clientId = APP_CONFIG.googleClientId || "";
+  let enabled = null, clientId = APP_CONFIG.googleClientId || "";
   try{
     const r = await fetch(apiBase() + "/api/v1/auth/config",
                           {headers: {"X-Requested-With": "XMLHttpRequest"}});
     if(r.ok){
       const j = await r.json();
-      enabled = !!j.enabled;
+      if(typeof j.enabled === "boolean") enabled = j.enabled;
       clientId = j.google_client_id || clientId;
     }
   }catch(e){ /* older server or unreachable: fall back to the config block */ }
   const realId = !!clientId && !/PASTE_YOUR_CLIENT_ID/.test(clientId);
   AUTH.clientId = clientId;
-  AUTH.mode = enabled ? "session" : (realId ? "legacy" : "off");
+  AUTH.mode = enabled ? "session" : (realId ? "legacy" : (enabled === false ? "off" : "unavailable"));
 }
 
 // Reuse an existing session so a reload doesn't ask again.
@@ -4009,8 +4011,8 @@ function newAnalysisFlow(){
 //  Data-sharing consent (captured after finalize)
 const CONSENT_LABELS = {
   0: "No — data not made public (retained for the fixed policy period only).",
-  1: "Yes, all data — the orthomosaic, detected crowns, species map and result files are shown in the public gallery, for viewing and training.",
-  2: "Yes, unlabelled only — the orthomosaic and detected crowns are shown in the public gallery; species names and result files stay private.",
+  1: "Yes, all data — the orthomosaic, detected crowns, species map and result files are shown in Shared Projects, for viewing and training.",
+  2: "Yes, unlabelled only — the orthomosaic and detected crowns are shown in Shared Projects; species names and result files stay private.",
 };
 // Rendered only until consent is given.
 function consentBoxHtml(current, run, name){
@@ -4039,13 +4041,13 @@ function consentBoxHtml(current, run, name){
         <input id="consentPlace" maxlength="80" placeholder="e.g. Mehrauli, South Delhi"></label>
     </div>
     <p class="muted" style="margin:6px 0 0">
-      Used only if you choose Yes: this title and place appear with the pictures in the
-      <a href="#/gallery" target="_blank" rel="noopener">public gallery</a>. Your name and
+      Used only if you choose Yes: this title and place appear with the pictures in
+      <a href="#/gallery" target="_blank" rel="noopener">Shared Projects</a>. Your name and
       email are never shown. This answer covers this run only.
     </p>
     <p class="muted" style="margin:6px 0 0">
       <b>Withdrawal.</b> You may unpublish this run at any time. Unpublishing removes
-      it from the public gallery only. It does not revoke access already granted:
+      it from Shared Projects only. It does not revoke access already granted:
       anyone who holds the files link retains access, and data already shared may
       continue to be used.
     </p>
@@ -4077,11 +4079,11 @@ async function submitConsent(){
   }catch(e){ const m=$("consentMsg"); if(m) m.innerHTML='<span class="err">'+esc(e.message)+'</span>'; }
 }
 
-// "Listed in gallery" line with an Unpublish button. Empty if not public.
+// "Listed in Shared Projects" line with an Unpublish button. Empty if not public.
 function sharedLineHtml(publicId, run){
   if(!publicId || run==null) return "";
   return `<div class="shared-line" data-run="${escAttr(run)}" style="margin-top:12px">
-    This run is listed in the <a href="#/gallery/${escAttr(publicId)}">public gallery</a>.
+    This run is listed in <a href="#/gallery/${escAttr(publicId)}">Shared Projects</a>.
     <button class="ghost" style="margin-left:8px" onclick="unpublishRun(this)">Unpublish</button>
     <span class="muted" style="margin-left:8px"></span>
   </div>`;
@@ -4091,7 +4093,7 @@ function sharedLineHtml(publicId, run){
 async function unpublishRun(btn){
   const line=btn.closest(".shared-line"); const run=line && line.dataset.run;
   if(!PID || !run) return;
-  if(!confirm("Unpublish run "+run+"?\n\nIt will be removed from the public gallery. "+
+  if(!confirm("Unpublish run "+run+"?\n\nIt will be removed from Shared Projects. "+
       "Anyone who already holds the files link retains access, and data already "+
       "shared may continue to be used.")) return;
   btn.disabled=true;
@@ -4100,7 +4102,7 @@ async function unpublishRun(btn){
               {method:"POST",headers:{"Content-Type":"application/json"},
                body:JSON.stringify({consent:0})});
     line.className="muted";
-    line.textContent="Run "+run+" has been removed from the public gallery.";
+    line.textContent="Run "+run+" has been removed from Shared Projects.";
     log("run "+run+" unpublished");
   }catch(e){
     btn.disabled=false;
@@ -4300,6 +4302,11 @@ window.addEventListener("load", ()=>{
 
 async function bootAuth(){
   await loadAuthConfig();
+  if(AUTH.mode === "unavailable"){
+    $("ssoLabel").textContent = "Sign in with Google";
+    gateError("Could not load sign-in settings. Reload the page to try again.");
+    return;
+  }
   if(AUTH.mode === "off"){
     const gate = $("auth-gate"); if(gate) gate.classList.add("hidden");
     AUTH.booted = true;
@@ -4573,7 +4580,7 @@ async function bootAuth(){
 })();
 </script>
 <script>
-// Public gallery (#/gallery, #/gallery/<id>). Uses only /api/v1/public/*, no sign-in.
+// Shared Projects (#/gallery, #/gallery/<id>). Uses only /api/v1/public/*, no sign-in.
 (function(){
   const root = document.getElementById("gal-root");
   if(!root) return;
@@ -4629,7 +4636,7 @@ async function bootAuth(){
       + '<span class="gal-chips">' + chips + '</span></span></a>';
   }
 
-  const HEAD = '<div class="gal-head"><h2>Shared surveys</h2>'
+  const HEAD = '<div class="gal-head"><h2>Shared Projects</h2>'
     + '<p>Drone surveys processed here and shared by the people who ran them. '
     + '“Species map” surveys include the named species and the result files; '
     + '“Crowns only” surveys show the orthomosaic and the detected tree crowns.</p></div>';
@@ -4640,7 +4647,7 @@ async function bootAuth(){
     let d;
     try{ d = await get("/api/v1/public/gallery?page=" + page); }
     catch(e){
-      if(mine === seq) root.innerHTML = HEAD + '<div class="gal-empty">The gallery could not be loaded. Try again in a moment.</div>';
+      if(mine === seq) root.innerHTML = HEAD + '<div class="gal-empty">Shared Projects could not be loaded. Try again in a moment.</div>';
       return;
     }
     if(mine !== seq) return;
@@ -4687,7 +4694,7 @@ async function bootAuth(){
 
   async function showItem(id){
     const mine = ++seq;
-    const back = '<a class="nav-link" href="#/gallery">&larr; All shared surveys</a>';
+    const back = '<a class="nav-link" href="#/gallery">&larr; All Shared Projects</a>';
     root.innerHTML = back + '<p class="muted">Loading…</p>';
     let it;
     try{ it = await get("/api/v1/public/gallery/" + encodeURIComponent(id)); }
@@ -4783,7 +4790,7 @@ async function bootAuth(){
     const p = /[?&]p=(\d+)/.exec(rest);
     showList(p ? Math.max(1, parseInt(p[1], 10)) : 1);
   };
-  // Show the gallery if the page was opened on a gallery link.
+  // Open Shared Projects directly from its links.
   if(location.hash.startsWith("#/gallery")) window.galRoute();
 })();
 </script>
