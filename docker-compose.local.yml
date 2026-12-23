@@ -1,0 +1,78 @@
+# Local workstation overlay for docker-compose.hub.yml.
+# Use COMPOSE_FILE and COMPOSE_PROJECT_NAME in the local .env to keep using
+# the same database and port bindings on every Compose invocation.
+services:
+  frontend:
+    image: uavforaliens/treecrown-frontend:latest
+    pull_policy: missing
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "${TREECROWN_LAN_IP:?Set the server LAN address in .env}:${DRONE_API_PORT:-8200}:8080"
+    configs:
+      - source: frontend_access
+        target: /etc/nginx/conf.d/default.conf
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:8080/"]
+      interval: 15s
+      timeout: 5s
+      start_period: 5s
+
+  api:
+    pull_policy: missing
+    ports: !override
+      - "127.0.0.1:${DRONE_API_PORT:-8200}:8000"
+    environment:
+      PYTHONDONTWRITEBYTECODE: "1"
+      TCP_PUBLIC_BASE_URL: http://${TREECROWN_LAN_IP}:${DRONE_API_PORT:-8200}
+      TCP_CORS_ORIGINS: "http://${TREECROWN_LAN_IP}:${DRONE_API_PORT:-8200},http://localhost:${DRONE_API_PORT:-8200},http://127.0.0.1:${DRONE_API_PORT:-8200}"
+      # No browser OAuth prompt for this IP-only development deployment.
+      TCP_GOOGLE_CLIENT_ID: ""
+      TCP_FILEBROWSER_BASE_URL: http://filebrowser:80
+      TCP_FILEBROWSER_PUBLIC_URL: http://localhost:8098
+    depends_on:
+      filebrowser:
+        condition: service_healthy
+
+  filebrowser:
+    ports: !override
+      - "127.0.0.1:8098:80"
+    environment:
+      # FileBrowser uses a bcrypt hash only when creating a new database.
+      # Existing logins and share links live in the hub file's filebrowser_db.
+      FB_USERNAME: ${TCP_FILEBROWSER_USERNAME:-admin}
+      FB_PASSWORD: ${FILEBROWSER_BOOTSTRAP_HASH:?Set the local FileBrowser bcrypt hash in .env}
+    volumes:
+      - filebrowser_config:/config
+
+volumes:
+  filebrowser_config:
+
+configs:
+  frontend_access:
+    content: |
+      server {
+          listen 8080;
+          # Apply the allowlist to the direct peer, regardless of forwarded headers.
+          allow 127.0.0.1;
+          allow ${TREECROWN_CLIENT_IP:?Set the remote workstation IP in .env};
+          deny all;
+
+          # Serve the checkout's UI and its same-origin project API.
+          location ~ ^/(docs|redoc|openapi\.json|api/v1/compute|api/v1/project/drone_) {
+              return 403;
+          }
+          location / {
+              resolver 127.0.0.11 valid=10s ipv6=off;
+              set $$backend api:8000;
+              proxy_pass http://$$backend;
+              proxy_set_header Host $$http_host;
+              proxy_set_header X-Forwarded-For $$remote_addr;
+              proxy_http_version 1.1;
+              client_max_body_size 0;
+              proxy_request_buffering off;
+              proxy_read_timeout 2700s;
+          }
+      }
